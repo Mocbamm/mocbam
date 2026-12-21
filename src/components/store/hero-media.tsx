@@ -1,3 +1,4 @@
+import { builtBanner } from "@/lib/built-banner";
 import type { CSSProperties } from "react";
 import styles from "./hero-media.module.css";
 import { storefrontLoader } from "@/lib/image-sizes";
@@ -10,21 +11,6 @@ import {
 import type { SiteContent } from "@/lib/types";
 import { ContentVisual } from "./content";
 import StoreImage from "./image";
-
-// Match by immutable upload ID, so an admin edit takes effect without a rebuild.
-function builtBanner(src: string) {
-  if (!storefrontLoader(src)) return;
-  const prefix = src.slice("/api/media/".length) + ".";
-  const previews: Record<string, string> = JSON.parse(
-    process.env.BUILT_BANNERS || "{}",
-  );
-  const file = Object.keys(previews).find((name) => name.startsWith(prefix));
-  if (file)
-    return {
-      url: `/built-banners/${file}`,
-      preview: `url(data:image/webp;base64,${previews[file]})`,
-    };
-}
 
 export function HeroMedia({
   desktop,

@@ -1,3 +1,4 @@
+import { builtBanner } from "@/lib/built-banner";
 import Link from "next/link";
 import { HandHeart, HeartHandshake, Sprout } from "lucide-react";
 import {
@@ -112,6 +113,7 @@ export default async function HomePage() {
               Tìm điều nhỏ xinh
             </Link>
             <Link
+              prefetch={false}
               href="/chung-toi"
               className="store-button store-button-light-outline"
             >
@@ -134,6 +136,7 @@ export default async function HomePage() {
                     ? "/images/story.svg"
                     : introMedia.content
                 }
+                avifSrc={builtBanner(introMedia.content)?.url}
                 alt={introMedia.title}
                 fallbackSrc="/images/verdant/story.webp"
                 sizes="(max-width: 1099px) 95vw, 50vw"
@@ -144,6 +147,7 @@ export default async function HomePage() {
             <p className="store-eyebrow">{intro.content}</p>
             <h2 id="home-story-title">{intro.title}</h2>
             <Link
+              prefetch={false}
               href="/chung-toi"
               className="store-button store-button-light-outline"
             >
@@ -182,6 +186,7 @@ export default async function HomePage() {
                 <div className="store-category-banner-media">
                   <ContentVisual
                     url={image}
+                    avifSrc={builtBanner(image)?.url}
                     alt={entry?.title || category.name}
                     fallbackSrc={media?.image}
                     sizes="(max-width: 768px) 95vw, 48vw"

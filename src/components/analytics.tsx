@@ -114,6 +114,7 @@ export function Analytics({
               phân tích.
             </p>
             <Link
+              prefetch={false}
               href="/chinh-sach?muc=bao-mat#bao-mat"
               className="mt-2 inline-block text-xs text-[#65705e] underline underline-offset-4"
             >

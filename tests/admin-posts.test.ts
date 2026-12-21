@@ -63,6 +63,7 @@ describe("deleting blog posts", () => {
     const response = await DELETE(request("DELETE"), context);
     expect(response.status).toBe(200);
     expect(mocks.refresh).toHaveBeenCalledWith("/");
+    expect(mocks.refresh).toHaveBeenCalledWith("/blog");
     expect(mocks.from).toHaveBeenCalledWith("posts");
     expect(mocks.chain).toHaveBeenCalledWith("id", id);
     mocks.single.mockResolvedValue({ data: null, error: null });

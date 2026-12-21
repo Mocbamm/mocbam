@@ -38,6 +38,7 @@ const navigation = [
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link
+      prefetch={false}
       href="/"
       aria-label={footer ? "Mộc Bàm" : "Mộc Bàm - Trang chủ"}
       className={`store-brand${footer ? " store-brand-footer" : ""}`}
@@ -472,6 +473,7 @@ export function StoreHeader() {
         <div className="store-header-actions">
           <StoreSearch />
           <Link
+            prefetch={false}
             href="/tai-khoan"
             aria-label="Tài khoản"
             className="store-icon-button"

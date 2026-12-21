@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidateStorefront } from "@/lib/revalidate-storefront";
 import { requireAdmin } from "@/lib/auth";
 import {
   apiError,
@@ -59,7 +59,7 @@ export async function POST(
       .select(collection === "products" ? "id" : "*")
       .single();
     if (error) throw databaseError(error);
-    revalidatePath("/");
+    revalidateStorefront();
     return json({ data }, 201);
   } catch (error) {
     return apiError(error);

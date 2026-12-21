@@ -74,7 +74,9 @@ export function Price({
 export function ProductCard({
   product,
   category,
+  eager = false,
 }: {
+  eager?: boolean;
   product: Product;
   category?: string;
 }) {
@@ -87,6 +89,8 @@ export function ProductCard({
   const image = (
     <Image
       key={imageIndex}
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       data-swapped={swapped || undefined}
       src={images[imageIndex] || product.image_url}
       alt={`${product.name}${images.length > 1 ? ` — ảnh ${imageIndex + 1}` : ""}`}
@@ -113,6 +117,7 @@ export function ProductCard({
           </button>
         ) : (
           <Link
+            prefetch={false}
             href={`/san-pham/${product.slug}`}
             aria-label={`Xem chi tiết ${product.name}`}
             className="store-product-image-link"
@@ -147,6 +152,7 @@ export function ProductCard({
           <p className="store-product-card-category">{category}</p>
         ) : null}
         <Link
+          prefetch={false}
           href={`/san-pham/${product.slug}`}
           className="store-product-card-title"
         >
@@ -461,9 +467,10 @@ export function Catalog({
           data-browsed={browsed || undefined}
           className="store-product-grid"
         >
-          {filtered.map((p) => (
+          {filtered.map((p, index) => (
             <ProductCard
               key={p.id}
+              eager={index < 2}
               product={p}
               category={categories.find((c) => c.id === p.category_id)?.name}
             />

@@ -1,9 +1,13 @@
+import { builtBanner } from "@/lib/built-banner";
 import { Fragment } from "react";
 import Link from "next/link";
 import { Leaf, Heart, Hand } from "lucide-react";
 import { getPageContent } from "@/lib/site-content-server";
 import { ContentVisual, Prose } from "@/components/store/content";
 import { pageMetadata } from "@/lib/seo";
+export const dynamic = "force-static";
+export const revalidate = 30;
+
 export const metadata = pageMetadata({
   title: "Câu chuyện Mộc Bàm",
   description:
@@ -14,6 +18,7 @@ export default async function AboutPage() {
   const content = await getPageContent("about");
   const about = content.about;
   const media = content["about-media"];
+  const built = builtBanner(media.content);
   // The first line is the heading, anything after it a smaller sentence.
   const [invitationTitle, ...invitationLines] =
     content["about-invitation"].title.split("\n");
@@ -26,8 +31,10 @@ export default async function AboutPage() {
         <div className="store-about-media store-about-banner">
           <ContentVisual
             url={media.content}
+            avifSrc={built?.url}
             alt={media.title}
-            preload
+            preload={!built}
+            eager
             sizes="(max-width: 1024px) 95vw, 960px"
           />
         </div>

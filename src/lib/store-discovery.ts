@@ -18,13 +18,14 @@ export function matchesSearch(content: string, query: string) {
   );
 }
 
+const calendar = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 export function storeDate(value: string) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Ho_Chi_Minh",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(value));
+  return calendar.format(new Date(value));
 }
 
 export function filterPostsByDate(posts: BlogPost[], from: string, to: string) {

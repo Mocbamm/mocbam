@@ -9,25 +9,39 @@ import { storefrontImageSource } from "@/lib/storefront-media";
 export default function StoreImage({
   src,
   fallbackSrc,
+  avifSrc,
   defer = true,
   onError,
   ...props
-}: ImageProps & { fallbackSrc?: string; defer?: boolean }) {
+}: ImageProps & { fallbackSrc?: string; avifSrc?: string; defer?: boolean }) {
   const source = typeof src === "string" ? storefrontImageSource(src) : src;
   const [failedSource, setFailedSource] = useState<ImageProps["src"]>();
+  const [failedAvif, setFailedAvif] = useState<string>();
   const resolved =
     fallbackSrc && failedSource === source ? fallbackSrc : source;
-  const image = (
+  const fallback = (
     <NextImage
       loader={storefrontLoader(resolved)}
       {...props}
       src={resolved}
       onError={(event) => {
-        if (fallbackSrc && failedSource !== source) setFailedSource(source);
+        if (avifSrc && event.currentTarget.currentSrc.endsWith(avifSrc))
+          setFailedAvif(avifSrc);
+        else if (fallbackSrc && failedSource !== source)
+          setFailedSource(source);
         onError?.(event);
       }}
     />
   );
+  const image =
+    avifSrc && failedAvif !== avifSrc && resolved === source ? (
+      <picture>
+        <source type="image/avif" srcSet={avifSrc} />
+        {fallback}
+      </picture>
+    ) : (
+      fallback
+    );
   if (
     defer &&
     props.fill &&

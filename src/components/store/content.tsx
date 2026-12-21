@@ -15,18 +15,22 @@ import {
 
 export function ContentVisual({
   url,
+  avifSrc,
   alt,
   className = "object-cover",
   sizes = "(max-width: 768px) 95vw, 45vw",
   preload = false,
+  eager = false,
   controls = true,
   fallbackSrc,
 }: {
   url: string;
+  avifSrc?: string;
   alt: string;
   className?: string;
   sizes?: string;
   preload?: boolean;
+  eager?: boolean;
   controls?: boolean;
   fallbackSrc?: string;
 }) {
@@ -45,10 +49,12 @@ export function ContentVisual({
     <Image
       src={isContentMediaUrl(url, "image") ? url : fallbackSrc!}
       fallbackSrc={fallbackSrc}
+      avifSrc={avifSrc}
       alt={alt}
       fill
       sizes={sizes}
       preload={preload}
+      loading={eager && !preload ? "eager" : undefined}
       className={className}
     />
   );

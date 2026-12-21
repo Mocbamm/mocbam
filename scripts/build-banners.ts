@@ -7,6 +7,20 @@ import { publicConfig } from "../src/lib/supabase/config";
 import { storefrontLoader } from "../src/lib/image-sizes";
 
 const dir = "public/built-banners";
+// Only public editorial slots are eligible. Product and post photos keep
+// their publication checks and private storage URLs.
+const slots = new Map([
+  ["home-hero-media", 1536],
+  ["home-hero-mobile-media", 900],
+  ["home-hero-slide-2-media", 1536],
+  ["home-hero-slide-2-mobile-media", 900],
+  ["home-hero-slide-3-media", 1536],
+  ["home-hero-slide-3-mobile-media", 900],
+  ["home-intro-media", 1080],
+  ["home-category-characters-media", 1080],
+  ["home-category-beads-media", 1080],
+  ["about-media", 1440],
+]);
 async function buildBanners() {
   await mkdir(dir, { recursive: true });
   for (const file of await readdir(dir)) {
@@ -23,10 +37,14 @@ async function buildBanners() {
   const { data, error } = await db
     .from("site_content")
     .select("key,content")
-    .in("key", ["home-hero-media", "home-hero-mobile-media"]);
+    .in("key", [...slots.keys()]);
   if (error) throw error;
+  const images = new Map<string, number>();
   for (const { key, content } of data) {
-    if (!storefrontLoader(content)) continue;
+    if (storefrontLoader(content))
+      images.set(content, Math.max(images.get(content) ?? 0, slots.get(key)!));
+  }
+  async function encode(content: string, width: number) {
     const path = content.slice("/api/media/".length);
     const original = await db.storage.from("products").download(path);
     if (original.error) throw original.error;
@@ -35,10 +53,10 @@ async function buildBanners() {
     })
       .autoOrient()
       .resize({
-        width: key === "home-hero-media" ? 1536 : 900,
+        width,
         withoutEnlargement: true,
       })
-      .avif({ quality: 46, effort: 7 })
+      .avif({ quality: 46, effort: 6 })
       .toBuffer();
     const version = createHash("sha256")
       .update(bytes)
@@ -51,8 +69,20 @@ async function buildBanners() {
       .toBuffer();
     await writeFile(file + ".webp", preview);
     await writeFile(file, bytes);
-    console.log("Built", key, bytes.length, "bytes");
+    console.log("Built", path, bytes.length, "bytes");
   }
+  // Keep both memory use and simultaneous storage requests bounded.
+  const pending = images.entries();
+  async function worker() {
+    for (const [src, width] of pending) {
+      try {
+        await encode(src, width);
+      } catch {
+        console.warn("Using responsive WebP fallback for", src);
+      }
+    }
+  }
+  await Promise.all([worker(), worker()]);
 }
 
 buildBanners().catch(() => {

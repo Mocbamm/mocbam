@@ -1,6 +1,9 @@
 import { getPosts } from "@/lib/catalog";
 import { BlogCatalog } from "@/components/store/blog";
 import { pageMetadata } from "@/lib/seo";
+export const dynamic = "force-static";
+export const revalidate = 30;
+
 export const metadata = pageMetadata({
   title: "Nhật ký Mộc Bàm",
   description:
