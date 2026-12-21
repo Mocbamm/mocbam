@@ -9,7 +9,7 @@ const dir = "public/built-banners";
 async function buildBanners() {
   await mkdir(dir, { recursive: true });
   for (const file of await readdir(dir)) {
-    if (/^[a-f0-9-]{36}\.(png|webp|jpg)\.avif$/.test(file))
+    if (/^[a-f0-9-]{36}\.(png|webp|jpg)(?:\.v2)?\.avif(\.webp)?$/.test(file))
       await unlink(`${dir}/${file}`);
   }
   const config = publicConfig();
@@ -30,12 +30,18 @@ async function buildBanners() {
     })
       .autoOrient()
       .resize({
-        width: key === "home-hero-media" ? 1600 : 960,
+        width: key === "home-hero-media" ? 1536 : 900,
         withoutEnlargement: true,
       })
-      .avif({ quality: 50, effort: 5 })
+      .avif({ quality: 47, effort: 5 })
       .toBuffer();
-    await writeFile(`${dir}/${path}.avif`, bytes);
+    const file = `${dir}/${path}.v2.avif`;
+    const preview = await sharp(bytes)
+      .resize(12)
+      .webp({ quality: 38 })
+      .toBuffer();
+    await writeFile(file + ".webp", preview);
+    await writeFile(file, bytes);
     console.log("Built", key, bytes.length, "bytes");
   }
 }

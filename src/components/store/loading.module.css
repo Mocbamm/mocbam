@@ -1,0 +1,49 @@
+.stage {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #f5f4f2;
+  color: #2a472b;
+}
+:global(.storefront) .stage {
+  min-height: calc(100svh - 81px);
+  padding-bottom: 80px;
+}
+.mark {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font:
+    24px/1.3 var(--font-store-heading),
+    sans-serif;
+  animation: reveal 180ms ease-out 110ms backwards;
+}
+.mark small {
+  color: #52644c;
+  font:
+    500 14px/1.5 var(--font-store-body),
+    sans-serif;
+}
+.sprout {
+  transform-origin: 38px 32px;
+  animation: sway 1.6s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark,
+  .sprout {
+    animation: none;
+  }
+}

@@ -1,12 +1,20 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 const config: NextConfig = {
   env: {
-    BUILT_BANNERS: existsSync("public/built-banners")
-      ? readdirSync("public/built-banners")
-          .filter((name) => name.endsWith(".avif"))
-          .join(",")
-      : "",
+    BUILT_BANNERS: JSON.stringify(
+      Object.fromEntries(
+        (existsSync("public/built-banners")
+          ? readdirSync("public/built-banners")
+          : []
+        )
+          .filter((name) => name.endsWith(".v2.avif"))
+          .map((name) => [
+            name,
+            readFileSync(`public/built-banners/${name}.webp`, "base64"),
+          ]),
+      ),
+    ),
   },
   poweredByHeader: false,
   images: {

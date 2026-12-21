@@ -1,0 +1,8 @@
+.preview {
+  background: var(--desktop-preview, none) center / cover no-repeat;
+}
+@media (max-width: 640px) {
+  .preview {
+    background-image: var(--phone-preview, none);
+  }
+}

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import styles from "./hero-media.module.css";
 import { storefrontLoader } from "@/lib/image-sizes";
 import { getImageProps } from "next/image";
 import { isContentMediaUrl } from "@/lib/content-media";
@@ -12,9 +14,15 @@ import StoreImage from "./image";
 // Match by immutable upload ID, so an admin edit takes effect without a rebuild.
 function builtBanner(src: string) {
   if (!storefrontLoader(src)) return;
-  const file = src.slice("/api/media/".length) + ".avif";
-  if (process.env.BUILT_BANNERS?.split(",").includes(file))
-    return `/built-banners/${file}`;
+  const file = src.slice("/api/media/".length) + ".v2.avif";
+  const previews: Record<string, string> = JSON.parse(
+    process.env.BUILT_BANNERS || "{}",
+  );
+  if (previews[file])
+    return {
+      url: `/built-banners/${file}`,
+      preview: `url(data:image/webp;base64,${previews[file]})`,
+    };
 }
 
 export function HeroMedia({
@@ -52,31 +60,63 @@ export function HeroMedia({
       sizes: "96vw",
     }).props;
     return (
-      <picture className={`store-home-hero-media${desktopShade}${mobileShade}`}>
-        {phoneBanner && (
-          <source
+      <>
+        {priority && phoneBanner && (
+          <link
+            rel="preload"
+            as="image"
             type="image/avif"
             media="(max-width: 640px)"
-            srcSet={phoneBanner}
+            href={phoneBanner.url}
+            fetchPriority="high"
           />
         )}
-        <source
-          media="(max-width: 640px)"
-          srcSet={mobileImage.srcSet}
-          sizes={mobileImage.sizes}
-        />
-        {desktopBanner && <source type="image/avif" srcSet={desktopBanner} />}
-        <StoreImage
-          defer={false}
-          src={sources.desktop}
-          alt={desktop.title}
-          fill
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "low"}
-          sizes="(max-width: 1440px) 96vw, 1392px"
-          className="object-cover"
-        />
-      </picture>
+        {priority && desktopBanner && (
+          <link
+            rel="preload"
+            as="image"
+            type="image/avif"
+            media="(width > 640px)"
+            href={desktopBanner.url}
+            fetchPriority="high"
+          />
+        )}
+        <picture
+          style={
+            {
+              "--phone-preview": phoneBanner?.preview,
+              "--desktop-preview": desktopBanner?.preview,
+            } as CSSProperties
+          }
+          className={`${styles.preview} store-home-hero-media${desktopShade}${mobileShade}`}
+        >
+          {phoneBanner && (
+            <source
+              type="image/avif"
+              media="(max-width: 640px)"
+              srcSet={phoneBanner.url}
+            />
+          )}
+          <source
+            media="(max-width: 640px)"
+            srcSet={mobileImage.srcSet}
+            sizes={mobileImage.sizes}
+          />
+          {desktopBanner && (
+            <source type="image/avif" srcSet={desktopBanner.url} />
+          )}
+          <StoreImage
+            defer={false}
+            src={sources.desktop}
+            alt={desktop.title}
+            fill
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "low"}
+            sizes="(max-width: 1440px) 96vw, 1392px"
+            className="object-cover"
+          />
+        </picture>
+      </>
     );
   }
   return (

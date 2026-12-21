@@ -4,11 +4,13 @@ import { HttpError } from "@/lib/http";
 
 const mocks = vi.hoisted(() => ({
   admin: vi.fn(),
+  refresh: vi.fn(),
   service: vi.fn(),
   from: vi.fn(),
   chain: vi.fn(),
   single: vi.fn(),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: mocks.refresh }));
 vi.mock("@/lib/auth", () => ({ requireAdmin: mocks.admin }));
 vi.mock("@/lib/supabase/admin", () => ({
   createServiceSupabase: mocks.service,
@@ -60,6 +62,7 @@ describe("deleting blog posts", () => {
   it("deletes exactly the requested post and reports a missing one", async () => {
     const response = await DELETE(request("DELETE"), context);
     expect(response.status).toBe(200);
+    expect(mocks.refresh).toHaveBeenCalledWith("/");
     expect(mocks.from).toHaveBeenCalledWith("posts");
     expect(mocks.chain).toHaveBeenCalledWith("id", id);
     mocks.single.mockResolvedValue({ data: null, error: null });

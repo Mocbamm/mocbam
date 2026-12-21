@@ -4,6 +4,7 @@ import { HttpError } from "@/lib/http";
 
 const mocks = vi.hoisted(() => ({
   admin: vi.fn(),
+  refresh: vi.fn(),
   from: vi.fn(),
   update: vi.fn(),
   remove: vi.fn(),
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   single: vi.fn(),
   limit: vi.fn(),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: mocks.refresh }));
 vi.mock("@/lib/auth", () => ({ requireAdmin: mocks.admin }));
 const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const context = { params: Promise.resolve({ collection: "products", id }) };
@@ -96,6 +98,7 @@ describe("protected product mutations", () => {
   });
   it("allows unused-product deletion and handles an order created during the check", async () => {
     expect((await DELETE(request("DELETE"), context)).status).toBe(200);
+    expect(mocks.refresh).toHaveBeenCalledWith("/");
     expect(mocks.remove).toHaveBeenCalledOnce();
     mocks.single.mockResolvedValue({
       data: null,

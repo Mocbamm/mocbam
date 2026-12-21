@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -40,6 +41,7 @@ export async function PATCH(
       });
       if (error) throw databaseError(error);
       await deliverOrderAnalytics();
+      revalidatePath("/");
       return json({ data });
     }
     if (collection === "products") {
@@ -63,6 +65,7 @@ export async function PATCH(
           409,
           "Sản phẩm hoặc tồn kho đã thay đổi. Tải lại trang, mở lại sản phẩm và nhập thay đổi để tránh ghi đè đơn hàng mới.",
         );
+      revalidatePath("/");
       return json({ data });
     }
     const schemas = {
@@ -92,6 +95,7 @@ export async function PATCH(
       .maybeSingle();
     if (error) throw databaseError(error);
     if (!data) throw new HttpError(404, "Không tìm thấy bản ghi.");
+    if (collection !== "inquiries") revalidatePath("/");
     return json({ data });
   } catch (error) {
     return apiError(error);
@@ -118,6 +122,7 @@ export async function DELETE(
         .maybeSingle();
       if (error) throw databaseError(error);
       if (!data) throw new HttpError(404, "Không tìm thấy bài viết.");
+      revalidatePath("/");
       return json({ data });
     }
     if (collection !== "products")
@@ -149,6 +154,7 @@ export async function DELETE(
       throw databaseError(error);
     }
     if (!data) throw new HttpError(404, "Không tìm thấy sản phẩm.");
+    revalidatePath("/");
     return json({ data });
   } catch (error) {
     return apiError(error);

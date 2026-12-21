@@ -96,9 +96,12 @@ describe("storefront media administration", () => {
   });
 
   it("uses matching built banners and falls back immediately after an edit", () => {
-    const phoneFile = mobile.split("/").pop() + ".avif";
-    const desktopFile = custom.split("/").pop() + ".avif";
-    vi.stubEnv("BUILT_BANNERS", [phoneFile, desktopFile].join(","));
+    const phoneFile = mobile.split("/").pop() + ".v2.avif";
+    const desktopFile = custom.split("/").pop() + ".v2.avif";
+    vi.stubEnv(
+      "BUILT_BANNERS",
+      JSON.stringify({ [phoneFile]: "phone", [desktopFile]: "desktop" }),
+    );
     try {
       const render = (url: string) =>
         renderToStaticMarkup(
@@ -125,7 +128,7 @@ describe("storefront media administration", () => {
       expect(edited).not.toContain(phoneFile);
       expect(edited.indexOf(replacement + "?w=800")).toBeGreaterThan(0);
       expect(edited.indexOf(replacement + "?w=800")).toBeLessThan(
-        edited.indexOf(desktopFile),
+        edited.lastIndexOf(desktopFile),
       );
     } finally {
       vi.unstubAllEnvs();

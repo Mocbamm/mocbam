@@ -22,6 +22,11 @@ import { HeroSlideshow } from "@/components/store/hero-slideshow";
 import { JsonLd } from "@/components/store/json-ld";
 import { organizationJsonLd, pageMetadata, siteDescription } from "@/lib/seo";
 
+// Only the public homepage is prerendered. Admin writes invalidate it, and
+// periodic regeneration covers time-based promotions and changing stock.
+export const dynamic = "force-static";
+export const revalidate = 30;
+
 export const metadata = pageMetadata({
   title: "Mộc Bàm – Phụ kiện handmade từ thiên nhiên",
   absoluteTitle: true,

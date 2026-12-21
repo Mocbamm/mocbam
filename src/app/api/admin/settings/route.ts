@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import {
   apiError,
@@ -27,6 +28,7 @@ export async function PATCH(request: Request) {
       .select(settingsColumns)
       .single();
     if (error) throw databaseError(error);
+    revalidatePath("/");
     return json({ data });
   } catch (error) {
     return apiError(error);
