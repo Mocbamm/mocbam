@@ -1,3 +1,4 @@
+import { storefrontLoader } from "@/lib/image-sizes";
 import { getImageProps } from "next/image";
 import { isContentMediaUrl } from "@/lib/content-media";
 import {
@@ -35,6 +36,7 @@ export function HeroMedia({
     // them the original upload (2.4 MB for the current banner).
     const mobileImage = getImageProps({
       src: storefrontImageSource(sources.mobile),
+      loader: storefrontLoader(sources.mobile),
       alt: "",
       fill: true,
       sizes: "96vw",
@@ -47,11 +49,12 @@ export function HeroMedia({
           sizes={mobileImage.sizes}
         />
         <StoreImage
+          defer={false}
           src={sources.desktop}
           alt={desktop.title}
           fill
           loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
+          fetchPriority={priority ? "high" : "low"}
           sizes="(max-width: 1440px) 96vw, 1392px"
           className="object-cover"
         />

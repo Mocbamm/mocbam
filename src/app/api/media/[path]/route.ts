@@ -1,3 +1,4 @@
+import { imageWidths, variantPath } from "@/lib/image-sizes";
 import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { apiError, databaseError, HttpError } from "@/lib/http";
 import { createServiceSupabase } from "@/lib/supabase/admin";
@@ -11,6 +12,15 @@ export async function GET(
     const { path } = await params;
     if (!/^[a-f0-9-]{36}\.(jpg|png|webp|mp4|webm)$/.test(path))
       throw new HttpError(404, "Không tìm thấy tệp.");
+    const size = new URL(request.url).searchParams.get("w");
+    const width = Number(size);
+    if (
+      size !== null &&
+      (!imageWidths.includes(width) ||
+        String(width) !== size ||
+        /\.(mp4|webm)$/.test(path))
+    )
+      throw new HttpError(400, "Kích thước ảnh không hợp lệ.");
     const db = createServiceSupabase();
     const url = `/api/media/${path}`;
     // PostgREST cannot parse JSON containment inside an or() tree, so the
@@ -68,7 +78,22 @@ export async function GET(
     );
     if (!published && !(await isAdmin(await getCurrentUser())))
       throw new HttpError(404, "Không tìm thấy ảnh.");
-    const { data, error } = await db.storage.from("products").download(path);
+    const bucket = db.storage.from("products");
+    if (width && published) {
+      const variant = await bucket.download(variantPath(path, width));
+      if (variant.data && !variant.error) {
+        return new Response(variant.data, {
+          headers: {
+            "Content-Type": "image/webp",
+            "X-Content-Type-Options": "nosniff",
+            // UUIDs are never reused. Bound stale visibility after unpublishing.
+            "Cache-Control": "public, max-age=3600",
+            "Vercel-CDN-Cache-Control": "public, s-maxage=86400",
+          },
+        });
+      }
+    }
+    const { data, error } = await bucket.download(path);
     if (error || !data) throw new HttpError(404, "Không tìm thấy ảnh.");
     const headers = new Headers({
       "Content-Type": data.type,

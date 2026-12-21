@@ -1,3 +1,4 @@
+import { generateVariants } from "@/lib/image-variants";
 import { randomUUID } from "node:crypto";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -48,6 +49,12 @@ export async function POST(request: Request) {
       .from("products")
       .upload(path, bytes, { contentType: file.type, upsert: false });
     if (error) throw databaseError(error);
+    if (imageFormat) {
+      // The original remains usable if a derivative fails. Backfill can retry.
+      await generateVariants(supabase, path, bytes).catch(() =>
+        console.error("Image variants incomplete", path),
+      );
+    }
     return json({ url: `/api/media/${path}` }, 201);
   } catch (error) {
     return apiError(error);

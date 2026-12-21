@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicConfig } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
+  // Media performs its own publication/admin check and sets cache headers.
+  if (request.nextUrl.pathname.startsWith("/api/media/"))
+    return NextResponse.next();
   const config = publicConfig();
   if (!config) return NextResponse.next();
   let response = NextResponse.next({ request });

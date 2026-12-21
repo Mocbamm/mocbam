@@ -230,3 +230,57 @@ describe("authenticated upload limits", () => {
     );
   });
 });
+
+describe("responsive images", () => {
+  const image = path.replace(".mp4", ".png");
+  const get = (width: number) =>
+    media(new Request(`http://localhost/api/media/${image}?w=${width}`), {
+      params: Promise.resolve({ path: image }),
+    });
+  it("serves cacheable copies only when published and at supported widths", async () => {
+    expect((await get(800)).status).toBe(404);
+    mocks.published = true;
+    expect((await get(801)).status).toBe(400);
+    expect(mocks.download).not.toHaveBeenCalled();
+    const response = await get(800);
+    expect(mocks.download).toHaveBeenCalledWith(`webp-v1/${image}/800.webp`);
+    expect(response.headers.get("content-type")).toBe("image/webp");
+    expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(response.headers.get("vercel-cdn-cache-control")).toContain(
+      "s-maxage=86400",
+    );
+  });
+  it("keeps private previews and missing-copy fallbacks uncached", async () => {
+    mocks.admin = true;
+    expect((await get(800)).headers.get("cache-control")).toBe("no-store");
+    expect(mocks.download).toHaveBeenCalledWith(image);
+    mocks.published = true;
+    mocks.download.mockResolvedValueOnce({ error: new Error("missing") });
+    expect((await get(800)).headers.get("cache-control")).toBe("no-store");
+    expect(mocks.download).toHaveBeenLastCalledWith(image);
+  });
+  it("generates WebP copies during upload", async () => {
+    mocks.admin = true;
+    const sharp = (await import("sharp")).default;
+    const png = await sharp({
+      create: { width: 900, height: 600, channels: 3, background: "red" },
+    })
+      .png()
+      .toBuffer();
+    const response = await upload(
+      uploadRequest(
+        new File([new Uint8Array(png)], "photo.png", { type: "image/png" }),
+      ),
+    );
+    expect(response.status).toBe(201);
+    expect(mocks.upload).toHaveBeenCalledTimes(5);
+    for (const [index, width] of [480, 800, 1200, 1920].entries()) {
+      const [name, bytes] = mocks.upload.mock.calls[index + 1];
+      expect(name.endsWith(`/${width}.webp`)).toBe(true);
+      expect(await sharp(bytes).metadata()).toMatchObject({
+        width: Math.min(width, 900),
+        format: "webp",
+      });
+    }
+  });
+});
