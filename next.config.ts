@@ -1,5 +1,13 @@
+import { existsSync, readdirSync } from "node:fs";
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  env: {
+    BUILT_BANNERS: existsSync("public/built-banners")
+      ? readdirSync("public/built-banners")
+          .filter((name) => name.endsWith(".avif"))
+          .join(",")
+      : "",
+  },
   poweredByHeader: false,
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
@@ -13,6 +21,10 @@ const config: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/built-banners/:file",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
       {
         source: "/:path*",
         headers: [

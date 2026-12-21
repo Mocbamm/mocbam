@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { contentEntry, contentSections } from "@/lib/site-content";
@@ -93,6 +93,43 @@ describe("storefront media administration", () => {
       desktop: custom,
       mobile,
     });
+  });
+
+  it("uses matching built banners and falls back immediately after an edit", () => {
+    const phoneFile = mobile.split("/").pop() + ".avif";
+    const desktopFile = custom.split("/").pop() + ".avif";
+    vi.stubEnv("BUILT_BANNERS", [phoneFile, desktopFile].join(","));
+    try {
+      const render = (url: string) =>
+        renderToStaticMarkup(
+          createElement(HeroMedia, {
+            desktop: {
+              key: "home-hero-media",
+              title: "Banner",
+              content: custom,
+            },
+            mobile: {
+              key: "home-hero-mobile-media",
+              title: "Phone",
+              content: url,
+            },
+          }),
+        );
+      const html = render(mobile);
+      expect(html).toContain(
+        `media="(max-width: 640px)" srcSet="/built-banners/${phoneFile}"`,
+      );
+      expect(html).toContain(`srcSet="/built-banners/${desktopFile}"`);
+      const replacement = mobile.replace("bbbbbbbb", "cccccccc");
+      const edited = render(replacement);
+      expect(edited).not.toContain(phoneFile);
+      expect(edited.indexOf(replacement + "?w=800")).toBeGreaterThan(0);
+      expect(edited.indexOf(replacement + "?w=800")).toBeLessThan(
+        edited.indexOf(desktopFile),
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("renders a responsive image source, supports video with a mobile image, and keeps the hide control effective", () => {
