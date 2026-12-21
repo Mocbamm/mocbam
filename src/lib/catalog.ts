@@ -130,6 +130,23 @@ function oncePerRequest<A extends unknown[], T>(
     structuredClone(await shared(...args));
 }
 export const getProducts = oncePerRequest(loadProducts);
+// Share the same objects across the cart and cards so React serializes them
+// once. Neither surface shows the long description used on detail pages.
+export const getCardProducts = cache(async () =>
+  (await getProducts()).map((product) => ({ ...product, description: "" })),
+);
+
+export const getPostCards = cache(async () => {
+  if (!isConfigured()) return getPosts();
+  const db = await createServerSupabase();
+  const { data, error } = await db
+    .from("posts")
+    .select("id,slug,title,excerpt,image_url,video_url,published,created_at")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+  if (error) throw databaseError(error);
+  return data as Omit<BlogPost, "content">[];
+});
 export const getProduct = oncePerRequest(loadProduct);
 export const getCategories = oncePerRequest(loadCategories);
 export const getPosts = oncePerRequest(loadPosts);

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { HandHeart, HeartHandshake, Sprout } from "lucide-react";
 import {
-  getProducts,
+  getCardProducts,
   getCategories,
-  getPosts,
+  getPostCards,
   getSettings,
   isConfigured,
 } from "@/lib/catalog";
@@ -37,9 +37,9 @@ export const metadata = pageMetadata({
 export default async function HomePage() {
   const [products, categories, posts, content, settings, promotions] =
     await Promise.all([
-      getProducts(),
+      getCardProducts(),
       getCategories(),
-      getPosts(),
+      getPostCards(),
       getPageContent("home"),
       getSettings(),
       getPublicPromotions(),

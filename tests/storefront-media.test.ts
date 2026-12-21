@@ -96,8 +96,8 @@ describe("storefront media administration", () => {
   });
 
   it("uses matching built banners and falls back immediately after an edit", () => {
-    const phoneFile = mobile.split("/").pop() + ".v2.avif";
-    const desktopFile = custom.split("/").pop() + ".v2.avif";
+    const phoneFile = mobile.split("/").pop() + ".012345abcdef.avif";
+    const desktopFile = custom.split("/").pop() + ".012345abcdef.avif";
     vi.stubEnv(
       "BUILT_BANNERS",
       JSON.stringify({ [phoneFile]: "phone", [desktopFile]: "desktop" }),

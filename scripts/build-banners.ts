@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // Only use anonymous access. These copies are public for the life of the deployment.
 import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -9,7 +10,11 @@ const dir = "public/built-banners";
 async function buildBanners() {
   await mkdir(dir, { recursive: true });
   for (const file of await readdir(dir)) {
-    if (/^[a-f0-9-]{36}\.(png|webp|jpg)(?:\.v2)?\.avif(\.webp)?$/.test(file))
+    if (
+      /^[a-f0-9-]{36}\.(png|webp|jpg)(?:\.(?:v2|[a-f0-9]{12}))?\.avif(\.webp)?$/.test(
+        file,
+      )
+    )
       await unlink(`${dir}/${file}`);
   }
   const config = publicConfig();
@@ -33,9 +38,13 @@ async function buildBanners() {
         width: key === "home-hero-media" ? 1536 : 900,
         withoutEnlargement: true,
       })
-      .avif({ quality: 47, effort: 5 })
+      .avif({ quality: 46, effort: 7 })
       .toBuffer();
-    const file = `${dir}/${path}.v2.avif`;
+    const version = createHash("sha256")
+      .update(bytes)
+      .digest("hex")
+      .slice(0, 12);
+    const file = `${dir}/${path}.${version}.avif`;
     const preview = await sharp(bytes)
       .resize(12)
       .webp({ quality: 38 })

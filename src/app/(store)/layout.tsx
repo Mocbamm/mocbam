@@ -1,5 +1,5 @@
 import { CartProvider } from "@/lib/cart";
-import { getProducts, getSettings } from "@/lib/catalog";
+import { getCardProducts, getSettings } from "@/lib/catalog";
 import { StoreHeader, StoreFooter } from "@/components/store/chrome";
 import { FaqChat } from "@/components/store/faq-chat";
 import { isConfigured } from "@/lib/supabase/config";
@@ -14,7 +14,7 @@ export default async function StoreLayout({
   children: React.ReactNode;
 }) {
   const [products, settings, promotions] = await Promise.all([
-    getProducts(),
+    getCardProducts(),
     getSettings(),
     // A voucher hiccup must never take the whole storefront down.
     getPublicPromotions().catch(() => []),

@@ -14,11 +14,12 @@ import StoreImage from "./image";
 // Match by immutable upload ID, so an admin edit takes effect without a rebuild.
 function builtBanner(src: string) {
   if (!storefrontLoader(src)) return;
-  const file = src.slice("/api/media/".length) + ".v2.avif";
+  const prefix = src.slice("/api/media/".length) + ".";
   const previews: Record<string, string> = JSON.parse(
     process.env.BUILT_BANNERS || "{}",
   );
-  if (previews[file])
+  const file = Object.keys(previews).find((name) => name.startsWith(prefix));
+  if (file)
     return {
       url: `/built-banners/${file}`,
       preview: `url(data:image/webp;base64,${previews[file]})`,

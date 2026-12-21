@@ -17,7 +17,7 @@ export function BlogCard({
   compact = false,
   eager = false,
 }: {
-  post: BlogPost;
+  post: Omit<BlogPost, "content">;
   compact?: boolean;
   eager?: boolean;
 }) {

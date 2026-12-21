@@ -8,7 +8,7 @@ const config: NextConfig = {
           ? readdirSync("public/built-banners")
           : []
         )
-          .filter((name) => name.endsWith(".v2.avif"))
+          .filter((name) => /\.[a-f0-9]{12}\.avif$/.test(name))
           .map((name) => [
             name,
             readFileSync(`public/built-banners/${name}.webp`, "base64"),
@@ -31,7 +31,12 @@ const config: NextConfig = {
     return [
       {
         source: "/built-banners/:file",
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
       },
       {
         source: "/:path*",
