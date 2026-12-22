@@ -267,7 +267,9 @@ export function syncAnalyticsPage(
         /* No stored attribution. */
       }
     }
-    target.fbq?.("consent", "revoke");
+    // Only withdraw consent that was granted: a revoke queued before Meta's
+    // script loads locks the pixel, and the grant after it never gets through.
+    if (session.ready) target.fbq?.("consent", "revoke");
     session.ready = false;
     return;
   }

@@ -245,6 +245,19 @@ describe("analytics page lifecycle", () => {
       "https://mocbam.example/san-pham/meo-moc",
     );
   });
+  it("never queues a Meta revoke before the first grant", () => {
+    const { fbq } = browser(options.pathname, false);
+    const session = createAnalyticsSession();
+    syncAnalyticsPage(session, { ...options, loaded: false });
+    expect(fbq).not.toHaveBeenCalled();
+    syncAnalyticsPage(session, options);
+    expect(fbq.mock.calls).toEqual([
+      ["consent", "grant"],
+      ["track", "PageView"],
+    ]);
+    syncAnalyticsPage(session, { ...options, consent: "denied" });
+    expect(fbq).toHaveBeenLastCalledWith("consent", "revoke");
+  });
   it("revokes tracking on account pages and resumes on a public route", () => {
     const { gtag, fbq } = browser(options.pathname, true);
     const session = createAnalyticsSession();
