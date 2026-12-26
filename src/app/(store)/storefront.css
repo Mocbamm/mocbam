@@ -1271,16 +1271,8 @@ body:has(.storefront) [aria-label="Lựa chọn cookie"] [data-slot="button"] {
   }
 }
 
-/* Uploaded banners keep a shaded area behind the white campaign copy. */
-@media (min-width: 641px) {
-  .store-hero-desktop-shade::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(65deg, #102719b8, #10271900 78%);
-  }
-}
+/* Uploaded phone banners keep a shaded area behind the buttons. Desktop
+   banners show the owner's photo as it is, with no layer on top. */
 @media (max-width: 640px) {
   .store-hero-mobile-shade::after {
     content: "";
@@ -1359,8 +1351,10 @@ body:has(.storefront) [aria-label="Lựa chọn cookie"] [data-slot="button"] {
   border-radius: 8px;
 }
 .store-home-hero-actions > .store-button-light-outline {
-  background: #142d1c38;
-  backdrop-filter: blur(2px);
+  background: #142d1cb8;
+}
+.store-home-hero-actions > .store-button-light-outline:hover {
+  background: #fff;
 }
 .store-home-hero-text .store-home-hero-actions {
   padding-top: 120px;
