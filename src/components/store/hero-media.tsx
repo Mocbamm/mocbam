@@ -23,10 +23,6 @@ export function HeroMedia({
 }) {
   if (desktop.content === "none") return null;
   const sources = heroMediaSources(desktop.content, mobile.content);
-  const mobileShade =
-    sources.mobile !== "/images/verdant/hero-mobile.webp"
-      ? " store-hero-mobile-shade"
-      : "";
   if (
     isContentMediaUrl(sources.desktop, "image") &&
     isContentMediaUrl(sources.mobile, "image")
@@ -71,7 +67,7 @@ export function HeroMedia({
               "--desktop-preview": desktopBanner?.preview,
             } as CSSProperties
           }
-          className={`${styles.preview} store-home-hero-media${mobileShade}`}
+          className={`${styles.preview} store-home-hero-media`}
         >
           {phoneBanner && (
             <source
@@ -112,7 +108,7 @@ export function HeroMedia({
           sizes="(max-width: 1440px) 96vw, 1392px"
         />
       </div>
-      <div className={`store-home-hero-media store-hero-mobile${mobileShade}`}>
+      <div className="store-home-hero-media store-hero-mobile">
         <ContentVisual
           url={sources.mobile}
           alt={mobile.content === "none" ? desktop.title : mobile.title}
